@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memoria - Banderas</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;padding:20px;background:#f7fafc;color:#111}
+  h1{font-size:20px;text-align:center;margin:10px 0 20px}
+  #grid{display:grid;grid-template-columns: repeat(3, 100px);grid-gap:12px;justify-content:center}
+  .card{width:100px;height:100px;background:#e2e8f0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:42px;cursor:pointer;user-select:none;box-shadow:0 2px 6px rgba(0,0,0,0.08)}
+  #message{text-align:center;margin-top:18px;font-size:16px;min-height:22px}
+  #controls{text-align:center;margin-top:14px}
+  button.small{padding:8px 12px;border-radius:8px;border:0;background:#2563eb;color:white;font-weight:600}
+  footer{font-size:12px;text-align:center;margin-top:18px;color:#555}
+</style>
+</head>
+<body>
+<h1>Juego de Memoria — Banderas (3 pares)</h1>
+<div id="grid" aria-live="polite"></div>
+<div id="message"></div>
+<div id="controls">
+  <button id="reset" class="small">Reiniciar</button>
+</div>
+<footer>Para instalar: en Chrome toca el menú ⋮ → "Añadir a pantalla de inicio"</footer>
+<script>
+const FLAGS = ["🇪🇨","🇪🇨","🇺🇸","🇺🇸","🇯🇵","🇯🇵"]; // pares: Ecuador, USA, Japón
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let symbols = shuffle(FLAGS.slice());
+const grid = document.getElementById('grid');
+const msg = document.getElementById('message');
+let first=null, lock=false, matches=0;
+function build(){
+  grid.innerHTML=''; msg.textContent='';
+  symbols = shuffle(FLAGS.slice());
+  matches=0; first=null; lock=false;
+  for(let i=0;i<symbols.length;i++){
+    const div=document.createElement('div');
+    div.className='card';
+    div.dataset.symbol=symbols[i];
+    div.dataset.flipped='false';
+    div.tabIndex=0;
+    div.setAttribute('role','button');
+    div.onclick = () => flip(div);
+    div.onkeydown = (e) => { if(e.key==='Enter' || e.key===' ') { e.preventDefault(); flip(div); } };
+    grid.appendChild(div);
+  }
+}
+function flip(card){
+  if(lock || card.dataset.flipped==='true') return;
+  card.textContent = card.dataset.symbol;
+  card.dataset.flipped='true';
+  if(!first){ first = card; return; }
+  // second card
+  if(first === card) return;
+  if(first.dataset.symbol === card.dataset.symbol){
+    matches += 1;
+    msg.textContent = '¡Par encontrado!';
+    first = null;
+    if(matches === 3){
+      msg.textContent = '¡Felicidades! Encontraste todos los pares 🎉';
+    }
+  } else {
+    lock = true;
+    setTimeout(()=>{
+      first.textContent=''; card.textContent='';
+      first.dataset.flipped='false';
+      card.dataset.flipped='false';
+      first = null;
+      lock = false;
+      msg.textContent = 'Intenta otra vez';
+    },800);
+  }
+}
+document.getElementById('reset').onclick = build;
+build();
+</script>
+</body>
+</html>
